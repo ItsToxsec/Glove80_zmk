@@ -1,89 +1,75 @@
-name: Build Glove80 Firmware
 
-on:
-    push:
-    pull_request:
-    workflow_dispatch:
+name: Build Glove80 XIAO Dongle
+
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
-    standard:
-        name: Standard Glove80
-        if: github.ref_name != 'dongle'
-        runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-        steps:
-            - uses: actions/checkout@v4
-              with:
-                  submodules: recursive
+    steps:
+      - name: Checkout configuration
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-            - uses: actions/checkout@v4
-              with:
-                  repository: moergo-sc/zmk
-                  ref: main
-                  path: src
+      - name: Checkout MoErgo ZMK
+        uses: actions/checkout@v4
+        with:
+          repository: moergo-sc/zmk
+          ref: main
+          path: src
 
-            - uses: cachix/install-nix-action@v25
-              with:
-                  nix_path: nixpkgs=channel:nixos-22.05
+      - name: Install Nix
+        uses: cachix/install-nix-action@v25
+        with:
+          nix_path: nixpkgs=channel:nixos-22.05
 
-            - uses: cachix/cachix-action@v14
-              with:
-                  name: moergo-glove80-zmk-dev
-                  skipPush: true
+      - uses: cachix/cachix-action@v14
+        with:
+          name: moergo-glove80-zmk-dev
+          skipPush: true
 
-            - name: Build standard Glove80
-              run: nix-build config -o combined
+      - name: Download Glove80 dongle shields
+        uses: actions/checkout@v4
+        with:
+          repository: tqmai/glove80-zmk-shield-module
+          ref: main
+          path: glove80-shield-module
 
-            - name: Collect standard firmware
-              run: cp combined/glove80.uf2 glove80.uf2
+      - name: Install Glove80 dongle shields
+        run: |
+          set -euo pipefail
+          test -d glove80-shield-module/boards/shields
+          mkdir -p src/app/boards/shields
+          cp -r glove80-shield-module/boards/shields/. src/app/boards/shields/
 
-            - uses: actions/upload-artifact@v4
-              with:
-                  name: glove80-standard
-                  path: glove80.uf2
-                  if-no-files-found: error
+          find src/app/boards/shields -name '*dongle*'
 
-    dongle:
-        name: Glove80 XIAO Dongle
-        if: github.ref_name == 'dongle'
-        runs-on: ubuntu-latest
+      - name: Verify Nix configuration
+        run: |
+          echo "Current branch: $GITHUB_REF_NAME"
+          echo "Current default.nix:"
+          cat config/default.nix
 
-        steps:
-            - uses: actions/checkout@v4
-              with:
-                  submodules: recursive
+          test -f config/glove80_dongle.keymap
+          test -f config/peripheral.keymap
+          test -f config/glove80.conf
 
-            - uses: actions/checkout@v4
-              with:
-                  repository: moergo-sc/zmk
-                  ref: main
-                  path: src
+      - name: Build firmware
+        run: nix-build config -o result
 
-            - uses: cachix/install-nix-action@v25
-              with:
-                  nix_path: nixpkgs=channel:nixos-22.05
+      - name: Verify firmware outputs
+        run: |
+          ls -lh result/
 
-            - uses: cachix/cachix-action@v14
-              with:
-                  name: moergo-glove80-zmk-dev
-                  skipPush: true
+          test -s result/glove80_xiao_dongle.uf2
+          test -s result/glove80_lh_peripheral.uf2
+          test -s result/glove80_rh_peripheral.uf2
 
-            - name: Download Glove80 dongle shield module
-              uses: actions/checkout@v4
-              with:
-                repository: tqmai/glove80-zmk-shield-module
-                ref: main
-                path: glove80-shield-module
-            - name: Install Glove80 dongle shield
-              run: |
-                set -euo pipefail
-        
-                test -d glove80-shield-module/boards/shields
-                mkdir -p src/app/boards/shields
-        
-                cp -r glove80-shield-module/boards/shields/. \
-                  src/app/boards/shields/
-        
-                echo "Installed dongle shields:"
-                find src/app/boards/shields -maxdepth 2 \
-                  -iname '*dongle*' -print
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: glove80-xiao-dongle-firmware
+          path: result/*.uf2
+          if-no-files-found: error
