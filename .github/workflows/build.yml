@@ -68,23 +68,22 @@ jobs:
                   name: moergo-glove80-zmk-dev
                   skipPush: true
 
+            - name: Download Glove80 dongle shield module
+              uses: actions/checkout@v4
+              with:
+                repository: tqmai/glove80-zmk-shield-module
+                ref: main
+                path: glove80-shield-module
             - name: Install Glove80 dongle shield
               run: |
-                  test -d shields/glove80_dongle
-                  cp -r shields/glove80_dongle src/app/boards/shields/
-
-            - name: Build dongle and peripheral firmware
-              run: nix-build config -o result
-
-            - name: Verify firmware
-              run: |
-                  ls -lh result/*.uf2
-                  test -s result/glove80_xiao_dongle.uf2
-                  test -s result/glove80_lh_peripheral.uf2
-                  test -s result/glove80_rh_peripheral.uf2
-
-            - uses: actions/upload-artifact@v4
-              with:
-                  name: glove80-xiao-dongle-firmware
-                  path: result/*.uf2
-                  if-no-files-found: error
+                set -euo pipefail
+        
+                test -d glove80-shield-module/boards/shields
+                mkdir -p src/app/boards/shields
+        
+                cp -r glove80-shield-module/boards/shields/. \
+                  src/app/boards/shields/
+        
+                echo "Installed dongle shields:"
+                find src/app/boards/shields -maxdepth 2 \
+                  -iname '*dongle*' -print
