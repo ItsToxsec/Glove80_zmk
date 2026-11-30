@@ -30,23 +30,3 @@ jobs:
         with:
           name: glove80.uf2
           path: glove80.uf2
-      - name: Download Glove80 dongle shield module
-        uses: actions/checkout@v4
-        with:
-          repository: tqmai/glove80-zmk-shield-module
-          ref: main
-          path: glove80-shield-module
-
-      - name: Install Glove80 dongle shield
-        run: |
-          set -euo pipefail
-
-          test -d glove80-shield-module/boards/shields
-          mkdir -p src/app/boards/shields
-
-          cp -r glove80-shield-module/boards/shields/. \
-            src/app/boards/shields/
-
-          echo "Installed dongle shields:"
-          find src/app/boards/shields -maxdepth 2 \
-            -iname '*dongle*' -print
