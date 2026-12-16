@@ -1,12 +1,13 @@
-
 name: Build Glove80 XIAO Dongle
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout configuration
         uses: actions/checkout@v4
@@ -20,6 +21,29 @@ jobs:
           ref: main
           path: src
 
+      - name: Checkout Glove80 dongle shield
+        uses: actions/checkout@v4
+        with:
+          repository: tqmai/glove80-zmk-shield-module
+          ref: main
+          path: glove80-shield-module
+
+      - name: Install Glove80 dongle shield
+        shell: bash
+        run: bash scripts/install-glove80-shield.sh
+
+      - name: Validate input files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s config/glove80.keymap
+          test -s config/peripheral.keymap
+          test -s config/glove80_peripheral.conf
+          test -s config/xiao-dongle.nix
+          test -s src/app/boards/shields/glove80/glove80_dongle.overlay
+          echo "Build entry point:"
+          cat config/default.nix
+
       - name: Install Nix
         uses: cachix/install-nix-action@v25
         with:
@@ -30,42 +54,17 @@ jobs:
           name: moergo-glove80-zmk-dev
           skipPush: true
 
-      - name: Download Glove80 dongle shields
-        uses: actions/checkout@v4
-        with:
-          repository: tqmai/glove80-zmk-shield-module
-          ref: main
-          path: glove80-shield-module
-
-      - name: Install Glove80 dongle shields
-        run: |
-          set -euo pipefail
-          test -d glove80-shield-module/boards/shields
-          mkdir -p src/app/boards/shields
-          cp -r glove80-shield-module/boards/shields/. src/app/boards/shields/
-
-          find src/app/boards/shields -name '*dongle*'
-
-      - name: Verify Nix configuration
-        run: |
-          echo "Current branch: $GITHUB_REF_NAME"
-          echo "Current default.nix:"
-          cat config/default.nix
-
-          test -f config/glove80_dongle.keymap
-          test -f config/peripheral.keymap
-          test -f config/glove80.conf
-
-      - name: Build firmware
+      - name: Build six UF2 firmware images
         run: nix-build config -o result
 
       - name: Verify firmware outputs
+        shell: bash
         run: |
-          ls -lh result/
-
-          test -s result/glove80_xiao_dongle.uf2
-          test -s result/glove80_lh_peripheral.uf2
-          test -s result/glove80_rh_peripheral.uf2
+          set -euo pipefail
+          for file in glove80_xiao_dongle.uf2 glove80_lh_peripheral.uf2 glove80_rh_peripheral.uf2 reset_xiao.uf2 reset_glove80_lh.uf2 reset_glove80_rh.uf2; do
+            test -s "result/$file"
+          done
+          ls -lh result/*.uf2
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
