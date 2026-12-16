@@ -1,0 +1,14 @@
+/*
+ * Peripheral Glove80 keymap wrapper, adapted from tqmai/glove80-zmk-config.
+ * Removes central-only RGB profile/layer indicators from the left-half DTS.
+ * Keeps the user's exported glove80.keymap unchanged.
+ */
+#include "glove80.keymap"
+
+/ {
+    chosen {
+        /delete-property/ zmk,underglow-indicators;
+    };
+
+    /delete-node/ underglow-indicators;
+};
