@@ -1,4 +1,4 @@
-name: Build
+name: Build stock Glove80 diagnostics
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: moergo-sc/zmk
-          ref: main
+          ref: ce69e85f585c724142aae37ddf8a7e019ff19e93
           path: src
       - uses: cachix/install-nix-action@v25
         with:
@@ -21,12 +21,19 @@ jobs:
         with:
           name: moergo-glove80-zmk-dev
           skipPush: true
-      - name: Build Glove80 combined firmware
-        run: nix-build config -o combined
-      - name: Copy result out of nix store
-        run: cp combined/glove80.uf2 glove80.uf2
-      - name: Upload result
+      - name: Build stock firmware and USB diagnostics
+        run: nix-build config/stock-diagnostics.nix -o result
+      - name: Verify outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in glove80_stock_lh.uf2 glove80_stock_rh.uf2 glove80_stock_lh_debug.uf2 glove80_stock_rh_debug.uf2 left-debug.kconfig right-debug.kconfig; do
+            test -s "result/$file"
+          done
+          ls -lh result/
+      - name: Upload stock firmware and diagnostics
         uses: actions/upload-artifact@v4
         with:
-          name: glove80.uf2
-          path: glove80.uf2
+          name: glove80-stock-diagnostics
+          path: result/*
+          if-no-files-found: error
