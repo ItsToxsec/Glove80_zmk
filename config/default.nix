@@ -2,6 +2,6 @@
 , firmware ? import ../src {}
 }:
 
-# Dongle branch: compile XIAO central, two Glove80 BLE peripherals,
-# and three settings-reset images. Keep main branch unchanged.
+# Dongle branch: compile XIAO and Pro Micro OLED central variants, the
+# original XIAO central, both Glove80 peripherals and settings-reset images.
 import ./xiao-dongle.nix { inherit pkgs firmware; }

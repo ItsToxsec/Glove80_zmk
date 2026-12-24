@@ -13,6 +13,29 @@ let
     keymap = "${config}/glove80.keymap";
   };
 
+  # Keep the original display-free firmware. Both additional OLED dongles
+  # share the Glove80 host and display settings without changing either half.
+  oledConfig = pkgs.writeText "glove80-oled.conf" (
+    builtins.readFile ./glove80_dongle.conf + "\n" +
+    builtins.readFile ./glove80_oled.conf
+  );
+  xiaoOled = firmware.zmk.override {
+    board = "seeeduino_xiao_ble";
+    shield = "glove80_xiao_oled";
+    keymap = "${config}/glove80.keymap";
+    kconfig = "${oledConfig}";
+  };
+  nrfOled = firmware.zmk.override {
+    board = "nice_nano_v2";
+    shield = "glove80_nrf52840_oled";
+    keymap = "${config}/glove80.keymap";
+    kconfig = "${oledConfig}";
+  };
+  resetNrf = firmware.zmk.override {
+    board = "nice_nano_v2";
+    shield = "settings_reset";
+  };
+
   # Each physical Glove80 half advertises as a BLE peripheral.
   left = firmware.zmk.override {
     board = "glove80_lh";
@@ -41,6 +64,9 @@ in
 pkgs.runCommandNoCC "glove80-xiao-dongle-firmware" {} ''
   mkdir -p "$out"
   cp ${dongle}/zmk.uf2 "$out/glove80_xiao_dongle.uf2"
+  cp ${xiaoOled}/zmk.uf2 "$out/glove80_xiao_oled.uf2"
+  cp ${nrfOled}/zmk.uf2 "$out/glove80_dongle_nrf52840_oled.uf2"
+  cp ${resetNrf}/zmk.uf2 "$out/reset_nrf52840.uf2"
   cp ${left}/zmk.uf2 "$out/glove80_lh_peripheral.uf2"
   cp ${right}/zmk.uf2 "$out/glove80_rh_peripheral.uf2"
   cp ${resetDongle}/zmk.uf2 "$out/reset_xiao.uf2"

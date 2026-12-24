@@ -1,0 +1,23 @@
+/* 128x64 I2C SSD1306, on each board's standard I2C pins. */
+/ {
+    chosen {
+        zephyr,display = &glove80_oled;
+    };
+};
+
+&i2c0 {
+    status = "okay";
+    glove80_oled: ssd1306@3c {
+        compatible = "solomon,ssd1306fb";
+        reg = <0x3c>;
+        width = <128>;
+        height = <64>;
+        segment-offset = <0>;
+        page-offset = <0>;
+        display-offset = <0>;
+        multiplex-ratio = <63>;
+        segment-remap;
+        com-invdir;
+        prechargep = <0x22>;
+    };
+};

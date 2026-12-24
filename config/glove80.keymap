@@ -111,6 +111,7 @@
         compatible = "zmk,keymap";
 
         default_layer {
+            display-name = "QWERTY";
             bindings = <
 &kp F1      &kp F2    &kp F3      &kp F4       &kp F5                                                                                    &kp F6        &kp F7           &kp F8           &kp F9    &kp F10
 &kp ESC     &kp N1    &kp N2      &kp N3       &kp N4        &kp N5                                                              &kp N6  &kp N7        &kp N8           &kp N9           &kp N0    &kp MINUS
@@ -122,6 +123,7 @@
         };
 
         galmod_layer {
+            display-name = "GALMOD";
             // ---------------------------------------------------------------------------------------------------------------------------------
             // |  F1   |  F2 |  F3 |  F4  |  F5  |                                                               |  F6   |  F7   |  F8  |   F9  |  F10 |
             // |  =    |  1  |  2  |  3   |  4   |  5   |                                                 |  6   |   7   |   8   |  9   |   0   |   -  |
@@ -141,6 +143,7 @@
         };
 
         colemak_layer {
+            display-name = "COLEMAK";
             bindings = <
 &kp F1      &kp F2    &kp F3      &kp F4       &kp F5                                                                                   &kp F6       &kp F7           &kp F8        &kp F9    &kp F10
 &kp ESC     &kp N1    &kp N2      &kp N3       &kp N4       &kp N5                                                              &kp N6  &kp N7       &kp N8           &kp N9        &kp N0    &kp MINUS
@@ -152,6 +155,7 @@
         };
 
         gaming_layer {
+            display-name = "GAMING";
             bindings = <
 &kp F1     &kp F2  &kp F3  &kp F4    &kp F5                                                                                             &kp F6       &kp F7           &kp F8        &kp F9     &kp F10
 &kp ESC    &kp N5  &kp N1  &kp N2    &kp N3     &kp N4                                                                          &kp N6  &kp N7       &kp N8           &kp N9        &kp N0     &kp MINUS
@@ -163,6 +167,7 @@
         };
 
         num_layer {
+            display-name = "NUM";
             bindings = <
 &none  &none     &none     &none     &none                                                                                 &none     &none      &none      &none      &none
 &none  &none     &none     &none     &none      &none                                                           &none      &none     &none      &none      &none      &none
@@ -174,6 +179,7 @@
         };
 
         fun_layer {
+            display-name = "FUN";
             bindings = <
 &none  &none    &none    &none    &none                                                                        &none    &none    &none    &none    &none
 &none  &none    &none    &none    &none    &none                                                      &none    &none    &none    &none    &none    &none
@@ -185,6 +191,7 @@
         };
 
         nav_layer {
+            display-name = "NAV";
             bindings = <
 &none  &none      &none         &none       &none                                                                           &none          &none             &none     &none      &none
 &none  &none      &none         &none       &none         &none                                                  &none      &none          &none             &none     &none      &none
@@ -196,6 +203,7 @@
         };
 
         med_layer {
+            display-name = "MEDIA";
             bindings = <
 &kp F1     &kp F2      &kp F3    &kp F4     &kp F5                                                                                                       &kp F6      &kp F7        &kp F8        &kp F9      &kp F10
 &kp EQUAL  &kp N1      &kp N2    &kp N3     &kp N4          &kp N5                                                                         &kp N6        &kp N7      &kp N8        &kp N9        &kp N0      &kp MINUS
@@ -207,6 +215,7 @@
         };
 
         lower_layer {
+            display-name = "LOWER";
             bindings = <
 &kp C_BRI_DN  &kp C_BRI_UP  &kp C_PREV  &kp C_NEXT  &kp C_PP                                                                       &kp C_MUTE  &kp C_VOL_DN  &kp C_VOL_UP   &none            &kp PAUSE_BREAK
 &trans        &none         &none       &none       &none      &kp HOME                                                 &kp LPAR   &kp KP_NUM  &kp KP_EQUAL  &kp KP_DIVIDE  &kp KP_MULTIPLY  &kp PSCRN
@@ -218,6 +227,7 @@
         };
 
         magic_layer {
+            display-name = "MAGIC";
             bindings = <
 &bt BT_CLR   &none            &none            &none            &none                                                                                            &none  &none  &none  &none  &bt BT_CLR_ALL
 &none        &none            &none            &none            &none            &none                                                                    &none  &none  &none  &none  &none  &none
@@ -229,6 +239,7 @@
         };
 
         factory_test_layer {
+            display-name = "FACTORY TEST";
             bindings = <
 &kp N0  &kp N6  &kp N2  &kp N8  &kp N4                                                                  &kp N4  &kp N8  &kp N2  &kp N6  &kp N0
 &kp N1  &kp N7  &kp N3  &kp N9  &kp N5  &kp N0                                                  &kp N0  &kp N5  &kp N9  &kp N3  &kp N7  &kp N1

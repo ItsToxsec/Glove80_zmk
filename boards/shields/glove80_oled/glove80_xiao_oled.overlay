@@ -1,0 +1,3 @@
+/* Reuse the existing Glove80 XIAO central and its board settings. */
+#include "glove80_dongle.overlay"
+#include "glove80_oled.dtsi"

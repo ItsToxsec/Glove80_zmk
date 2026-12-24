@@ -13,6 +13,17 @@ test -s "$dest/glove80/glove80_dongle.overlay"
 test -s "$dest/glove80/Kconfig.defconfig"
 test -s "$dest/glove80/Kconfig.shield"
 
+# Save the controller-independent matrix before moving XIAO-specific settings.
+cp "$dest/glove80/glove80_dongle.overlay" "$dest/glove80/glove80_dongle_base.dtsi"
+
+# Install the OLED variants in the same shield directory as the original
+# matrix. Extend the upstream central defaults to both variants.
+sed -i 's/^if SHIELD_GLOVE80_DONGLE$/if SHIELD_GLOVE80_DONGLE || SHIELD_GLOVE80_XIAO_OLED || SHIELD_GLOVE80_NRF52840_OLED/' "$dest/glove80/Kconfig.defconfig"
+grep -q '^if SHIELD_GLOVE80_DONGLE || SHIELD_GLOVE80_XIAO_OLED || SHIELD_GLOVE80_NRF52840_OLED$' "$dest/glove80/Kconfig.defconfig"
+printf '\n\n' >> "$dest/glove80/Kconfig.shield"
+cat boards/shields/glove80_oled/Kconfig.oled >> "$dest/glove80/Kconfig.shield"
+cp boards/shields/glove80_oled/{glove80_oled.dtsi,glove80_xiao_oled.overlay,glove80_nrf52840_oled.overlay,status_screen.c,CMakeLists.txt} "$dest/glove80/"
+
 # MoErgo's Nix builder sets BOARD_ROOT=., and Zephyr can discover this XIAO
 # board overlay under both ./boards/... and boards/... as distinct strings.
 # Ninja then rejects the duplicated generated build output during recompact.
