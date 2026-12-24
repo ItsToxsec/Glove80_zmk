@@ -1,3 +1,0 @@
-/* Use the original matrix without the XIAO-specific hardware settings. */
-#include "glove80_dongle_base.dtsi"
-#include "glove80_oled.dtsi"

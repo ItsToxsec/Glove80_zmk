@@ -1,4 +1,4 @@
-name: Build Glove80 Dongles
+name: Build Glove80 XIAO Dongle
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -54,14 +54,14 @@ jobs:
           name: moergo-glove80-zmk-dev
           skipPush: true
 
-      - name: Build nine UF2 firmware images
+      - name: Build seven UF2 firmware images
         run: nix-build config -o result
 
       - name: Verify firmware outputs
         shell: bash
         run: |
           set -euo pipefail
-          for file in glove80_xiao_dongle.uf2 glove80_xiao_oled.uf2 glove80_dongle_nrf52840_oled.uf2 reset_nrf52840.uf2 glove80_lh_peripheral.uf2 glove80_rh_peripheral.uf2 reset_xiao.uf2 reset_glove80_lh.uf2 reset_glove80_rh.uf2; do
+          for file in glove80_xiao_dongle.uf2 glove80_xiao_oled.uf2 glove80_lh_peripheral.uf2 glove80_rh_peripheral.uf2 reset_xiao.uf2 reset_glove80_lh.uf2 reset_glove80_rh.uf2; do
             test -s "result/$file"
           done
           ls -lh result/*.uf2
