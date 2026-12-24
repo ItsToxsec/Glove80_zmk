@@ -12,6 +12,10 @@
 #include <zmk/events/battery_state_changed.h>
 #include <zmk/display/widgets/output_status.h>
 #include <zmk/wpm.h>
+#if IS_ENABLED(CONFIG_ZMK_USB_LOGGING)
+#include <zephyr/logging/log.h>
+LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+#endif
 
 /* A BLE source is a bond slot, not a physical side. Glove80 peripherals
  * use the central's 80-position transform; columns 0..6 are left, 7..13 right.
@@ -31,6 +35,12 @@ static int glove80_oled_listener(const zmk_event_t *eh) {
     if (pos && pos->state && pos->source < 2 && pos->position < ARRAY_SIZE(position_map)) {
         bool is_left = KT_COL(position_map[pos->position]) < 7;
         atomic_set(&left_source, is_left ? pos->source : 1 - pos->source);
+#if IS_ENABLED(CONFIG_ZMK_USB_LOGGING)
+        LOG_INF("OLED split source %u position %u row %u column %u -> %c",
+                (unsigned int)pos->source, (unsigned int)pos->position,
+                (unsigned int)KT_ROW(position_map[pos->position]),
+                (unsigned int)KT_COL(position_map[pos->position]), is_left ? 'L' : 'R');
+#endif
     }
 
     const struct zmk_peripheral_battery_state_changed *battery =
@@ -38,6 +48,10 @@ static int glove80_oled_listener(const zmk_event_t *eh) {
     if (battery && battery->source < ARRAY_SIZE(battery_levels)) {
         /* MoErgo's BLE central raises a zero battery event on disconnect. */
         atomic_set(&battery_levels[battery->source], battery->state_of_charge);
+#if IS_ENABLED(CONFIG_ZMK_USB_LOGGING)
+        LOG_INF("OLED split battery source %u = %u%%", (unsigned int)battery->source,
+                (unsigned int)battery->state_of_charge);
+#endif
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
